@@ -93,14 +93,12 @@ public repo):
   and nothing was sent" — the scripted call passes empty fields and the page refuses an
   incomplete draft before asking); P2 skipped because `--scripted-only` was used; S2 WARN
   only because the address is local http.
-- **Live `https://ddqljyb129.github.io/`, Chrome 131: every published-file check PASS**
-  (S1, S2, M1–M5, L1, N1–N12, F1, R1; `Access-Control-Allow-Origin: *` on manifest,
-  network and runtime files). The live page check was retried but this sandbox's egress
-  gateway intermittently drops single requests (`503 upstream connect error / connection
-  timeout` on one of the ~40 files a page visit loads), which the check reports as
-  "file not served". When the page does load, local and live runs differ only by origin:
-  a direct Playwright probe of the live URL shows the page boots, accepts the key and
-  POSTs to `https://api.otari.ai/api/v1/chat/completions`.
+- **Live `https://ddqljyb129.github.io/`, Chrome for Testing 131 (with the sandbox gateway
+  trust flag): `Result: PASS`** — 4th attempt; the first three hit this sandbox gateway's
+  intermittent `503 upstream connect error` on one of the ~40 files a page visit loads.
+  S1, S2, M1–M5, L1, N1–N12, F1, R1, P1, P3, P5, P6 PASS; P2 skipped and P4 INFO for the
+  same reasons as the local run. `Access-Control-Allow-Origin: *` is served for the
+  manifest, network file and runtime modules.
 
 **Browser-version caveat:** use a Chrome/Chromium build where the conformance driver sees
 its own `data-agent-check` marks. With Chromium 146 (the sandbox default) the checker's
