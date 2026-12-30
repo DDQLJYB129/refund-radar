@@ -1,4 +1,4 @@
-name: Deploy static site to GitHub Pages
+name: Check site files
 
 on:
   push:
@@ -6,73 +6,22 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Import site files (first run only)
-        if: ${{ hashFiles('index.html') == '' }}
-        env:
-          SITE_ZIP_URL: https://aka.doubaocdn.com/s/GXrD5RKRVY
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 3 --retry-delay 2 "$SITE_ZIP_URL" -o /tmp/site.zip
-          unzip -q -o /tmp/site.zip -d .
-          ls -la index.html agent-manifest.json runtime.sha256
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-      - name: Restore reference runtime from upstream (first run only)
-        if: ${{ hashFiles('runtime/index.js') == '' }}
-        run: |
-          set -euo pipefail
-          git clone -q --filter=blob:none --no-checkout https://github.com/cognizant-ai-labs/agentic-web.git /tmp/agentic-web
-          cd /tmp/agentic-web
-          git fetch -q --depth 1 origin 7d00d2bb923befe3646601a513a8fcd0c816bb74
-          git checkout -q 7d00d2bb923befe3646601a513a8fcd0c816bb74 -- skills/agentify-website/runtime
-          cp -a skills/agentify-website/runtime "$GITHUB_WORKSPACE/runtime"
-          cd "$GITHUB_WORKSPACE"
-          ls runtime/index.js
-
-      - name: Verify runtime matches upstream hash manifest
+      - name: Verify runtime matches the upstream hash manifest
         run: sha256sum -c runtime.sha256
 
-      - name: Commit imported files (first run only)
-        run: |
-          set -euo pipefail
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -q -m "Import Refund Radar site files (bootstrap)"
-            git push -q
-            echo "Committed imported files."
-          else
-            echo "Nothing to commit."
-          fi
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Run unit tests
+        run: node --test "tests/*.test.mjs"
