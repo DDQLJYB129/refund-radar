@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Refund Radar: a demo agentic website that helps you read return/refund terms, check reference rules, estimate a refund and draft a consumer letter. Not legal advice."
+    />
+    <title>Refund Radar — Refund Policy Reader &amp; Drafting Helper</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <p class="eyebrow">Open Agentic Web Challenge · demo prototype</p>
+        <h1>Refund Radar</h1>
+        <p class="tagline">
+          Read a return or refund clause, compare it against public reference rules,
+          estimate a possible refund, and draft a consumer letter — all on this page.
+        </p>
+        <p class="disclaimer-banner">
+          <strong>Not legal advice.</strong> The sample policies below are
+          <em>Sample terms (demo only)</em> and do not describe any real company. Rule
+          mappings are illustrations; your eligibility depends on your full terms, the
+          seller and the applicable law. The letter draft stays in your browser.
+        </p>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Step 1: review terms -->
+      <section class="card" aria-labelledby="terms-heading">
+        <h2 id="terms-heading">1 · Read the terms</h2>
+        <p>
+          Pick one of the self-written sample policies, or paste the clause text from your
+          own order confirmation. Real terms always come from your own seller.
+        </p>
+        <div class="form-grid">
+          <label for="policy-select">Sample policy (demo only)</label>
+          <select id="policy-select">
+            <option value="">— Choose a sample policy —</option>
+          </select>
+          <label for="pasted-terms">Or paste your own terms</label>
+          <textarea
+            id="pasted-terms"
+            rows="5"
+            placeholder="Paste the cancellation, return or refund clause from your confirmation here. It stays in this browser session."
+          ></textarea>
+          <button type="button" id="analyze-terms" class="btn">Analyze terms</button>
+        </div>
+        <pre id="terms-result" class="panel" aria-live="polite">
+Choose a sample policy above, or paste your own terms to review them on this page.
+        </pre>
+      </section>
+
+      <!-- Step 2: estimate -->
+      <section class="card" aria-labelledby="estimate-heading">
+        <h2 id="estimate-heading">2 · Estimate a possible refund</h2>
+        <p>
+          This is a transparent demo model over the sample terms. It does not read real
+          seller policies or decide your eligibility.
+        </p>
+        <div class="form-grid">
+          <label for="estimate-amount">Amount paid (demo units)</label>
+          <input
+            type="number"
+            id="estimate-amount"
+            min="0.01"
+            step="0.01"
+            placeholder="e.g. 120.00"
+          />
+          <label for="estimate-date">Purchase date (YYYY-MM-DD)</label>
+          <input type="date" id="estimate-date" />
+          <label for="estimate-region">Reference region</label>
+          <select id="estimate-region">
+            <option value="any">Any / general</option>
+            <option value="EU">European Union</option>
+            <option value="US">United States</option>
+          </select>
+          <label for="estimate-policy">Sample policy to apply</label>
+          <select id="estimate-policy">
+            <option value="">— None —</option>
+          </select>
+          <button type="button" id="estimate-btn" class="btn">Run demo estimate</button>
+        </div>
+        <pre id="estimate-result" class="panel" aria-live="polite">
+The estimate and its basis will appear here.
+        </pre>
+      </section>
+
+      <!-- Step 3: letter draft -->
+      <section class="card" aria-labelledby="letter-heading">
+        <h2 id="letter-heading">3 · Draft a consumer letter</h2>
+        <p>
+          Fill in what you know. The draft is generated locally in your browser: it is
+          <strong>not uploaded or saved to any server</strong>. Copy or download it yourself.
+        </p>
+        <div class="form-grid two-col">
+          <label for="claim-name">Your name</label>
+          <input type="text" id="claim-name" maxlength="120" autocomplete="off" />
+          <label for="claim-email">Your email (optional)</label>
+          <input type="email" id="claim-email" maxlength="120" autocomplete="off" />
+          <label for="claim-seller">Seller / company</label>
+          <input type="text" id="claim-seller" maxlength="120" autocomplete="off" />
+          <label for="claim-order-ref">Order reference</label>
+          <input type="text" id="claim-order-ref" maxlength="60" autocomplete="off" />
+          <label for="claim-item">Item or service</label>
+          <input type="text" id="claim-item" maxlength="120" autocomplete="off" />
+          <label for="claim-outcome">Desired outcome</label>
+          <input
+            type="text"
+            id="claim-outcome"
+            maxlength="120"
+            placeholder="e.g. a refund of the amount paid"
+            autocomplete="off"
+          />
+          <label for="claim-summary" class="full">What happened</label>
+          <textarea
+            id="claim-summary"
+            rows="5"
+            maxlength="2000"
+            placeholder="Describe what you received, what went wrong, and the dates involved. Keep your own records handy."
+          ></textarea>
+        </div>
+        <div class="button-row">
+          <button type="button" id="draft-letter" class="btn">Generate draft letter</button>
+          <button type="button" id="copy-letter" class="btn secondary">Copy draft</button>
+          <button type="button" id="download-letter" class="btn secondary">Download .txt</button>
+        </div>
+        <pre id="letter-result" class="panel" aria-live="polite">
+Your letter draft will appear here.
+        </pre>
+      </section>
+
+      <!-- Sample library -->
+      <section class="card" aria-labelledby="library-heading">
+        <h2 id="library-heading">Sample terms library (demo only)</h2>
+        <p>
+          Every policy below is self-written sample text for demonstration. It is not any
+          real retailer, airline, hotel or subscription service's policy.
+        </p>
+        <ul class="library-list">
+          <li><strong>Sample online store — 30-day unused return:</strong> unused items in original packaging within 30 days; opened electronics may carry a restocking fee; sale items final.</li>
+          <li><strong>Sample airline — 24-hour free cancellation:</strong> 24-hour hold or cancel for bookings made seven or more days before departure; after that, the fare rules apply; no-show may forfeit the fare.</li>
+          <li><strong>Sample hotel — free cancellation before deadline:</strong> free cancellation up to three days before arrival; later cancellations charge the first night; prepay rates are non-refundable.</li>
+          <li><strong>Sample subscription — auto-renewing monthly plan:</strong> cancel before the renewal date; seven-day cooling-off after the first purchase; no refund once a cycle has begun.</li>
+          <li><strong>Sample digital goods — sealed media only:</strong> downloads, activated licenses and opened media are non-refundable under the sample terms; defects are replaced.</li>
+        </ul>
+      </section>
+
+      <!-- Reference rules -->
+      <section class="card" aria-labelledby="rules-heading">
+        <h2 id="rules-heading">Public reference rules</h2>
+        <p>
+          These are real, publicly checkable instruments or official consumer-protection
+          pages, linked to their source. They are mapped to demo topics for illustration only.
+        </p>
+        <ul class="rules-list">
+          <li>
+            <strong>EU Directive 2011/83/EU</strong> — 14-day withdrawal right for distance
+            and off-premises contracts, subject to the directive's own exceptions.
+            <a href="https://eur-lex.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">EUR-Lex source</a>
+          </li>
+          <li>
+            <strong>EU Regulation (EC) No 261/2004</strong> — refund or re-routing when a
+            flight is cancelled, with assistance and certain compensation.
+            <a href="https://eur-lex.europa.eu/eli/reg/2004/261/oj" target="_blank" rel="noopener noreferrer">EUR-Lex source</a>
+          </li>
+          <li>
+            <strong>US FTC Cooling-Off Rule (16 CFR Part 429)</strong> — three-business-day
+            cancellation for certain off-premises sales, with listed exclusions.
+            <a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-429" target="_blank" rel="noopener noreferrer">eCFR source</a>
+          </li>
+          <li>
+            <strong>US DOT — 24-hour reservation hold or refund</strong> — airline tickets
+            booked at least seven days before departure may be held or cancelled within 24
+            hours; third-party bookings follow the agency's own terms.
+            <a href="https://www.transportation.gov/individuals/aviation-consumer-protection/refunds" target="_blank" rel="noopener noreferrer">DOT source</a>
+          </li>
+        </ul>
+        <p class="muted">
+          The links above are source references, not a legal determination. If in doubt,
+          consult a qualified adviser in your jurisdiction.
+        </p>
+      </section>
+    </main>
+
+    <!-- Assistant mount. The runtime fills the data-ns-slot elements below. -->
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Refund Radar</h2>
+      <p>
+        The assistant can summarize the sample clauses, match reference rules, run the demo
+        estimate and prepare the letter draft with you.
+      </p>
+      <p class="assistant-note">
+        Your messages and this page's data go to the LLM provider you choose in the settings
+        below. You confirm anything that cannot be undone before it happens.
+      </p>
+      <p id="assistant-status" role="status">
+        Connecting the assistant… If this message stays, the assistant could not load. You
+        can still use the page directly.
+      </p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>
+        Refund Radar demo prototype · Team: 待到秋来九月八 / Daidao Qiulai Jiuyueba ·
+        Static site, no account, no payment details collected.
+      </p>
+    </footer>
+  </body>
+</html>

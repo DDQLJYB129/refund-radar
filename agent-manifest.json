@@ -1,0 +1,83 @@
+{
+  "brand": "Refund Radar Assistant",
+  "networks": [
+    {
+      "name": "refund_radar",
+      "front_man": "refund_radar_assistant",
+      "hocon": "./refund_radar.network.json",
+      "description": "Read sample refund terms, match public reference rules, run the demo estimate and prepare a consumer letter draft.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What clauses does the sample 30-day online store policy list?",
+        "Which EU rule gives a 14-day withdrawal right for distance purchases, and where is the official source?",
+        "Estimate the refund for a 120.00 purchase made five days ago under the sample 30-day store policy.",
+        "Fill the claim form: seller Example Shop, order REF-123, item wireless headphones, summary arrived faulty on delivery.",
+        "Draft a refund letter for that claim.",
+        "Can you submit this complaint to the seller and track my refund for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "refund_radar",
+    "front_man": "refund_radar_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "refund_radar",
+        "front_man": "refund_radar_assistant",
+        "aliases": [
+          "refund_radar",
+          "refund_radar_assistant"
+        ],
+        "url": "refund_radar"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "list_sample_policies",
+      "read_policy",
+      "lookup_rules",
+      "estimate_refund",
+      "get_claim",
+      "fill_claim_form",
+      "draft_letter"
+    ]
+  }
+}

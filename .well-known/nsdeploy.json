@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "refund_radar",
+      "front_man": "refund_radar_assistant",
+      "aliases": [
+        "refund_radar",
+        "refund_radar_assistant"
+      ],
+      "url": "refund_radar"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
