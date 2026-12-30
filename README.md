@@ -1,5 +1,9 @@
 # Refund Radar — Open Agentic Web Challenge demo prototype
 
+**Live site (HTTPS):** <https://ddqljyb129.github.io/> ·
+**Pages repository:** <https://github.com/DDQLJYB129/DDQLJYB129.github.io> ·
+**Source mirror:** <https://github.com/DDQLJYB129/refund-radar>
+
 **Refund Radar** is a static, multi-agent demo website for the Open Agentic Web Challenge.
 It walks a visitor through the refund/return workflow on one page:
 
@@ -20,21 +24,29 @@ Team: 待到秋来九月八 / Daidao Qiulai Jiuyueba.
 
 ## 1. Prerequisites
 
-- Node.js 22.x (developed on v22.24.0), npm, and `git`.
-- A Chromium/Chrome binary for the conformance check (default: `/usr/local/bin/chromium`).
-- The reference skill and reference examples are read-only and live in the sibling
-  `../99_参考_agentic-web/` folder; this site does not modify them.
+- Node.js 22.x (developed on v22.24.0) and `git`.
+- A Chromium/Chrome binary for the conformance check (see the browser-version caveat in
+  §2.4; the reference run used Chrome for Testing 131.0.6724.0).
+- The official reference repo (`cognizant-ai-labs/agentic-web`, read-only) cloned next to
+  this site as `../99_参考_agentic-web/`; this site does not modify it.
+- Layout: in the working workspace the site lives in `02_作品_RefundRadar/`; in the public
+  repositories (`DDQLJYB129.github.io` serves the site, `DDQLJYB129/refund-radar` mirrors
+  the source) the site files are the repository root. Commands below use the repository-root
+  layout — prepend `02_作品_RefundRadar/` when running from the workspace folder.
 
 ## 2. Build, test and serve
 
-Run all commands from the project root (the folder that contains `02_作品_RefundRadar/`).
+Run all commands from the site root (the folder that has `index.html`).
+
+```bash
+git clone https://github.com/cognizant-ai-labs/agentic-web.git ../99_参考_agentic-web
+```
 
 ### 2.1 Build the agent network (HOCON → generated files)
 
 ```bash
 node ../99_参考_agentic-web/skills/agentify-website/scripts/build_network.mjs \
-  02_作品_RefundRadar/refund_radar.hocon \
-  --manifest 02_作品_RefundRadar/agent-manifest.json --check
+  refund_radar.hocon --manifest agent-manifest.json --check
 ```
 
 `--check` verifies the network, manifest and generated files and prints no ERROR/WARNING
@@ -47,7 +59,7 @@ when clean. Generated files (do not hand-edit):
 ### 2.2 Unit tests
 
 ```bash
-node --test "02_作品_RefundRadar/tests/*.test.mjs"
+node --test "tests/*.test.mjs"
 ```
 
 Covers every action: reads, the write action, the irreversible action (confirmation and
@@ -56,20 +68,47 @@ decline), bad-input rejection, dialog words, and that no template text remains.
 ### 2.3 Serve the static site locally
 
 ```bash
-node ../99_参考_agentic-web/skills/agentify-website/scripts/serve_site.mjs \
-  02_作品_RefundRadar --port 8123
+node ../99_参考_agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8123
 ```
 
 Then open `http://127.0.0.1:8123/`. The site works without any LLM key for the human flow;
 the assistant panel asks for the visitor's own BYOK provider key before it calls a model.
 
-### 2.4 Conformance pre-check
+### 2.4 Conformance check
 
 ```bash
+# local HTTP
 node ../99_参考_agentic-web/conformance/check_site.mjs \
-  http://127.0.0.1:8123/ --local-site --scripted-only \
-  --chrome /usr/local/bin/chromium
+  http://127.0.0.1:8123/ --local-site --scripted-only --chrome <chrome-binary>
+# live HTTPS site (published files + page check)
+node ../99_参考_agentic-web/conformance/check_site.mjs \
+  https://ddqljyb129.github.io/ --scripted-only --chrome <chrome-binary>
 ```
+
+Recorded results (2026-12-30; raw logs in the workspace folder `验收日志/`, not part of the
+public repo):
+
+- **Local `http://127.0.0.1:8123/`, Chrome for Testing 131.0.6724.0: `Result: PASS`.**
+  S1–S2, M1–M5, L1, N1–N12, F1, R1, P1, P3, P5, P6 PASS; P4 INFO ("returned an error,
+  and nothing was sent" — the scripted call passes empty fields and the page refuses an
+  incomplete draft before asking); P2 skipped because `--scripted-only` was used; S2 WARN
+  only because the address is local http.
+- **Live `https://ddqljyb129.github.io/`, Chrome 131: every published-file check PASS**
+  (S1, S2, M1–M5, L1, N1–N12, F1, R1; `Access-Control-Allow-Origin: *` on manifest,
+  network and runtime files). The live page check was retried but this sandbox's egress
+  gateway intermittently drops single requests (`503 upstream connect error / connection
+  timeout` on one of the ~40 files a page visit loads), which the check reports as
+  "file not served". When the page does load, local and live runs differ only by origin:
+  a direct Playwright probe of the live URL shows the page boots, accepts the key and
+  POSTs to `https://api.otari.ai/api/v1/chat/completions`.
+
+**Browser-version caveat:** use a Chrome/Chromium build where the conformance driver sees
+its own `data-agent-check` marks. With Chromium 146 (the sandbox default) the checker's
+isolated-world registry ends up pointing at an empty `about:blank`-style world created
+after navigation, so its `scan()` returns null and the page check reports "no visible text
+field; 0 visible buttons and links". The official `examples/` sites fail the same way in
+that browser, so it is a checker × browser-version interaction, not a site defect; Chrome
+for Testing 131.0.6724.0 passes the full page flow.
 
 ## 3. Network structure
 
@@ -159,3 +198,18 @@ uses a fresh `expectedVersion` so a stale or half-filled form is refused.
   retained in `runtime/LICENSE.txt`. `bridge/`, `.well-known/` and the generated network
   files derive from the upstream skill's templates and scripts. Full attribution and
   third-party notes are in `NOTICE.md`.
+
+## 9. Public deployment
+
+- **Live URL:** <https://ddqljyb129.github.io/> — GitHub Pages, HTTPS, public, served from
+  the `main` branch root of `DDQLJYB129/DDQLJYB129.github.io`; GitHub Pages sends
+  `Access-Control-Allow-Origin: *` for the manifest, network file and runtime modules.
+- **Source mirror:** `DDQLJYB129/refund-radar` — same site files; its workflow runs
+  `sha256sum -c runtime.sha256` and `node --test "tests/*.test.mjs"` on every push.
+- **Runtime provenance:** `runtime/` is copied verbatim from
+  `cognizant-ai-labs/agentic-web` at commit `7d00d2bb923befe3646601a513a8fcd0c816bb74`;
+  `runtime.sha256` pins the SHA-256 of all 39 runtime files and every deployment verifies
+  it (`sha256sum -c runtime.sha256`).
+- **Update flow:** edit the files in this folder, run the build/check/tests above, then
+  push the same files to both repositories (pushing to `DDQLJYB129.github.io` alone is
+  enough to rebuild the live site).
